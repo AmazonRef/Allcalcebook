@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All Calc Ebook</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--muted:#8a8a8a;--card:#fff;--line:#e3e3e3;--brand:#10408a;--on-brand:#fff;--err:#B3261E;--bg:#f4f4f4;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html{min-height:100%;background:#050b1a}
+body{margin:0;min-height:100vh;color:#fff;font:400 16px/1.5 Lexend,system-ui,sans-serif;
+ background:
+  linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,
+  linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,
+  linear-gradient(180deg,#050b1a 0%,#0a1a3a 35%,#10408a 75%,#1757b8 100%) fixed;
+ padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.page{display:grid;grid-template-columns:1fr 1fr;max-width:1100px;margin:0 auto;gap:24px;padding:0 20px}
+/* profile */
+.profile{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:10px 20px 0}
+.avatar{width:144px;height:144px;border-radius:50%;background:#fff;border:6px solid #fff;box-shadow:0 0 0 4px rgba(120,80,255,.55),0 8px 24px rgba(0,0,0,.4);overflow:hidden;display:grid;place-items:center;color:#0F4C4A;font-weight:700;font-size:20px;line-height:1.1;margin-top:10px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile h1{font-size:26px;font-weight:700;margin:22px 0 2px}
+.handle{color:#b9aeb0;font-size:14px;margin:0}
+.bio{color:#e3d9db;font-size:14px;max-width:34ch;margin:14px 0 18px;font-family:system-ui,sans-serif}
+.ig{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center}
+/* list */
+.list{display:grid;gap:20px;padding:10px 0 60px;max-width:460px;width:100%}
+.card{background:var(--card);color:var(--ink);border-radius:10px;overflow:hidden;display:block;width:100%;transition:box-shadow .2s ease}
+.tap{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:block;width:100%}
+.card:hover{box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.more{border:0;background:none;padding:0;margin:0 0 16px;font:600 13px Lexend,sans-serif;color:var(--brand);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.more::after{content:'▾';transition:transform .2s}
+.more[aria-expanded="true"]::after{transform:rotate(180deg)}
+.panel{margin:0 0 16px}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.gal .ph{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#eee}
+.gal img~span{display:none}
+.hl{margin:0;padding:12px 14px 12px 32px;background:#f1f5fb;border-radius:8px;font-size:14px;line-height:1.5;color:#222}
+.hl li{margin:4px 0}
+.hl li::marker{color:var(--brand)}
+.thumb{position:relative;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;padding:20px 24px;color:#fff;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb b{font-size:26px;line-height:1.1;font-weight:700;max-width:70%}
+.thumb span{font-size:12px;opacity:.85;margin-top:8px}
+.thumb img~b,.thumb img~span{display:none}
+.info{padding:18px 18px 18px}
+.info h3{font-size:17px;font-weight:600;margin:0 0 6px}
+.meta{display:flex;align-items:baseline;gap:8px}
+.price{font-size:22px;font-weight:700}
+.was{color:var(--muted);text-decoration:line-through;font-size:14px}
+.off{margin-left:auto;color:#666;font-weight:600;font-size:14px}
+/* checkout */
+dialog{border:0;border-radius:14px;padding:0;width:min(460px,94vw);background:#fff;color:var(--ink);max-height:92vh}
+dialog::backdrop{background:rgba(5,5,5,.65)}
+.dlg{padding:24px;display:grid;gap:14px}
+.dlg h2{font-size:22px;margin:0}
+.sum{display:flex;justify-content:space-between;background:var(--bg);border-radius:8px;padding:12px 14px;gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input{font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input[aria-invalid="true"]{border-color:var(--err)}
+.btn{display:inline-block;border:0;border-radius:8px;background:var(--brand);color:var(--on-brand);font:600 16px Lexend,sans-serif;padding:13px 22px;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.6;cursor:not-allowed;filter:none}
+.btn.busy[disabled]{cursor:wait}
+.err{color:var(--err);font-size:14px;min-height:20px;margin:0}
+.note{font-size:13px;color:#666;margin:0}
+.ok{text-align:center;display:grid;gap:12px;justify-items:center}
+.tick{width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:28px}
+[hidden]{display:none!important}
+@media (max-width:760px){
+ .page{grid-template-columns:1fr;gap:0}
+ .profile{position:static;height:auto;padding:28px 0 18px}
+ .list{margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+ <aside class="profile">
+  <div class="avatar"><img src="Logo_image.png" alt="All Calc Ebook logo" onerror="this.parentNode.textContent='All Calc Ebook'"></div>
+  <h1>ALL Calc Ebook</h1>
+  <p class="handle">@Allcalcebook</p>
+  <p class="bio">Digital eBooks,Simple books for learning and fun!</p>
+  <a class="ig" href="https://instagram.com/allcalcebook" aria-label="Instagram" target="_blank" rel="noopener">
+   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4d8d" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#ff4d8d" stroke="none"/></svg>
+  </a>
+ </aside>
+ <section class="list" id="grid" aria-label="Products"></section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt">
+<div class="dlg" id="pay">
+<h2 id="dt">Checkout</h2>
+<div class="sum"><span id="sname"></span><strong id="sprice"></strong></div>
+<label>Full name<input id="name" autocomplete="name"></label>
+<label>Email for your receipt<input id="email" type="email" autocomplete="email"></label>
+<div style="display:grid;gap:12px;justify-items:center;text-align:center">
+<div id="qr" style="background:#fff;padding:12px;border-radius:10px;width:204px;height:204px" aria-label="UPI QR code"></div>
+<p class="note">Scan with any UPI app and pay <strong id="qamt"></strong> to <strong id="upiid"></strong></p>
+</div>
+<p class="err" id="err" role="alert"></p>
+<button class="btn" id="go" disabled>Pay now</button>
+<button class="btn alt" id="cancel">Cancel</button>
+<p class="note">“Thank you for purchasing our E-book! 🎉 We truly appreciate your support. Happy learning, building, and innovating!”.</p>
+</div>
+<div class="dlg ok" id="done" hidden>
+<div class="tick" aria-hidden="true">✓</div>
+<h2 id="dh">Payment submitted</h2>
+<p id="msg" style="margin:0"></p>
+<p class="note" id="dlnote"></p>
+<div id="refbox" hidden style="display:grid;gap:10px;width:100%;text-align:left">
+<label><span>UPI reference number (12 digits)</span><input id="ref" autocomplete="off" inputmode="numeric" maxlength="12" placeholder="Shown in your app after paying"></label>
+<p class="err" id="rerr" role="alert" style="margin:0"></p>
+<button class="btn" id="sub">Submit</button>
+</div>
+<button class="btn alt" id="close">Close</button>
+</div>
+</dialog>
+
+<script>
+const ORDERS_URL="https://script.google.com/macros/s/AKfycbwk2bVf0gbY8DYc608KOtd5Sc6DxyN5yY_kHkAd2E_xVkFiTP-XUmj36-Ef4QHVXFg/exec";
+const MERCHANT={upi:"allcalcebook@upi",name:"All Calc Ebook",hours:"24 hours"};
+const WAIT_SECONDS=15; /* seconds before the "I've paid" button is enabled */
+/* img: put your cover images next to this file with these names */
+const BOOKS=[
+{id:"breakfast",g:["Arduino_1.png","Arduino_2.png","Arduino_3.png","Arduino_4.png"],h:["100+ Arduino Project Ideas – Explore a wide range of hands-on electronics and automation projects.", "Complete Code & Circuit Diagrams – Understand how each project works with Arduino code and circuit references.", "Beginner-Friendly Guidance – Learn step by step, even if you are new to Arduino and electronics.", "Practical Wiring & Troubleshooting – Understand component connections and learn how to identify common project issues."],img:"Arduino Projects.png",t:"ARDUINO 100+ PROJECTS ",p:49,o:199,c:"#c96a2b"},
+{id:"ai",g:["cake_1.png","cake_2.png","cake_3.png","cake_4.png"],h:["13 Delicious Recipes - Explore 13 mouth-watering cake and tart recipes in one beautiful eBook.", "Easy Step-by-Step Instructions - Follow simple ingredients and clear preparation methods for every recipe.", "Amazing Variety of Desserts - From chocolate brownies and cheesecakes to fruit pies and creamy tarts.", "Perfect for Every Occasion - Make delicious homemade treats for family, friends, celebrations and special moments."],img:"cook recipes.png",t:"Sweet Kitchen Cakes and Tarts",p:59,o:249,c:"#1f9e8f"}];
+const $=id=>document.getElementById(id);
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+const off=b=>Math.round((1-b.p/b.o)*100)+"% off";
+let cur=null,paid=null,tmr=null;
+$("grid").innerHTML=BOOKS.map(b=>`<article class="card" data-id="${b.id}"><button class="tap" data-buy aria-label="Buy ${b.t}"><div class="thumb" style="background:${b.c}"><img src="${b.img}" alt="Cover of ${b.t}" onerror="this.remove()"><b>${b.t}</b><span>All Calc Ebook</span></div></button><div class="info"><h3>${b.t}</h3><button class="more" aria-expanded="false" aria-controls="hl-${b.id}">Read more</button><div class="panel" id="hl-${b.id}" hidden><div class="gal">${b.g.map((f,i)=>`<div class="ph" style="background:${b.c}"><img src="${f}" alt="${b.t} preview ${i+1}" loading="lazy" onerror="this.remove()"><span>Preview ${i+1}</span></div>`).join("")}</div><ul class="hl">${b.h.map(x=>`<li>${x}</li>`).join("")}</ul></div><button class="tap" data-buy aria-label="Buy ${b.t} for ${inr(b.p)}"><div class="meta"><span class="price">${inr(b.p)}</span><span class="was">${inr(b.o)}</span><span class="off">${off(b)}</span></div></button></div></article>`).join("");
+$("grid").addEventListener("click",e=>{
+ const c=e.target.closest(".card");if(!c)return;
+ const m=e.target.closest(".more");
+ if(m){const l=$("hl-"+c.dataset.id),open=l.hidden;l.hidden=!open;m.setAttribute("aria-expanded",open);m.textContent=open?"Show less":"Read more";return}
+ if(e.target.closest("[data-buy]")){cur=BOOKS.find(b=>b.id===c.dataset.id);paid=null;openCheckout()}
+});
+
+/* ---- 30 second timer for the "I've paid" button ---- */
+function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}}
+function startTimer(){
+ stopTimer();
+ const g=$("go"),label="I’ve paid "+inr(cur.p),end=Date.now()+WAIT_SECONDS*1000;
+ g.disabled=true;
+ const tick=()=>{
+  const left=Math.ceil((end-Date.now())/1000);
+  if(left<=0){stopTimer();g.disabled=false;g.textContent=label;return}
+  g.textContent=label+" (available in "+left+"s)";
+ };
+ tick();
+ tmr=setInterval(tick,250);
+}
+
+function openCheckout(){
+ $("sname").textContent=cur.t;$("sprice").textContent=inr(cur.p);
+ $("pay").hidden=false;$("done").hidden=true;$("err").textContent="";
+ ["name","email"].forEach(i=>{$(i).value="";$(i).removeAttribute("aria-invalid")});
+ $("qamt").textContent=inr(cur.p);$("upiid").textContent=MERCHANT.upi;
+ $("qr").innerHTML='<img src="my_qr.png" alt="UPI QR code" style="width:180px;height:180px">';
+ $("dlg").showModal();
+ startTimer();
+}
+function bad(id,m){$(id).setAttribute("aria-invalid","true");$("err").textContent=m;$(id).focus();return false}
+function validate(){
+ ["name","email"].forEach(i=>$(i).removeAttribute("aria-invalid"));
+ if(!$("name").value.trim())return bad("name","Enter your full name.");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("email").value))return bad("email","Enter a valid email address so we can address your receipt.");
+ return true;
+}
+function showDetails(title,ref){
+ const L=["Order: "+paid.order,"Book: "+paid.book.t,"Amount: "+inr(paid.book.p),"Name: "+paid.name,"Email: "+paid.email];
+ if(ref)L.push("UPI reference: "+ref);
+ $("dlnote").style.whiteSpace="pre-line";$("dlnote").textContent=title+"\n"+L.join("\n");
+}
+$("go").onclick=()=>{
+ if($("go").disabled)return; /* timer still running */
+ if(!validate())return;
+ stopTimer();
+ paid={order:"INK-"+Date.now().toString(36).toUpperCase(),book:cur,email:$("email").value.trim(),name:$("name").value.trim()};
+ $("dh").textContent="Confirm your payment";
+ $("msg").textContent="Enter the UPI reference number from your payment app, then tap Submit.";
+ $("ref").value="";$("ref").removeAttribute("aria-invalid");$("rerr").textContent="";
+ $("sub").disabled=false;$("sub").classList.remove("busy");$("sub").textContent="Submit";$("refbox").hidden=false;
+ showDetails("Your order:");
+ $("pay").hidden=true;$("done").hidden=false;
+};
+$("sub").onclick=async()=>{
+ const v=$("ref").value.trim();
+ if(!/^\d{12}$/.test(v)){$("ref").setAttribute("aria-invalid","true");$("rerr").textContent="Enter the 12-digit UPI reference number from your payment app.";$("ref").focus();return}
+ $("ref").removeAttribute("aria-invalid");$("rerr").textContent="";
+ $("sub").disabled=true;$("sub").classList.add("busy");$("sub").textContent="Saving your order…";
+ try{await fetch(ORDERS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({order:paid.order,book:paid.book.t,amount:paid.book.p,name:paid.name,email:paid.email,utr:"UPI "+v,time:new Date().toISOString()})})}
+ catch(e){$("rerr").textContent="Could not save your order ("+((e&&e.message)||"network error")+"). Check your internet connection and try again.";$("sub").disabled=false;$("sub").classList.remove("busy");$("sub").textContent="Submit";return}
+ $("dh").textContent="Payment submitted";
+ $("msg").textContent="Thanks, "+paid.name+". We’ll confirm your payment and email the ebook to "+paid.email+", usually within "+MERCHANT.hours+".";
+ showDetails("Keep these details:",v);
+ $("refbox").hidden=true;
+};
+$("cancel").onclick=$("close").onclick=()=>$("dlg").close();
+/* stop the timer whenever the dialog closes (Cancel, Close or Esc) */
+$("dlg").addEventListener("close",stopTimer);
+</script>
+</body>
+</html>
