@@ -98,114 +98,133 @@ input[aria-invalid="true"]{border-color:var(--err)}
 <h2 id="dt">Checkout</h2>
 <div class="sum"><span id="sname"></span><strong id="sprice"></strong></div>
 <label>Full name<input id="name" autocomplete="name"></label>
-<label>Email for your receipt<input id="email" type="email" autocomplete="email"></label>
-<div style="display:grid;gap:12px;justify-items:center;text-align:center">
-<div id="qr" style="background:#fff;padding:12px;border-radius:10px;width:204px;height:204px" aria-label="UPI QR code"></div>
-<p class="note">Scan with any UPI app and pay <strong id="qamt"></strong> to <strong id="upiid"></strong></p>
-</div>
+<label>Email for your ebook &amp; receipt<input id="email" type="email" autocomplete="email"></label>
 <p class="err" id="err" role="alert"></p>
-<button class="btn" id="go" disabled>Pay now</button>
+<button class="btn" id="go">Pay now</button>
 <button class="btn alt" id="cancel">Cancel</button>
+<p class="note">Secure payment by Razorpay: UPI, cards, netbanking &amp; wallets.</p>
 <p class="note">“Thank you for purchasing our E-book! 🎉 We truly appreciate your support. Happy learning, building, and innovating!”.</p>
 </div>
 <div class="dlg ok" id="done" hidden>
 <div class="tick" aria-hidden="true">✓</div>
-<h2 id="dh">Payment submitted</h2>
+<h2 id="dh">Payment successful</h2>
 <p id="msg" style="margin:0"></p>
 <p class="note" id="dlnote"></p>
-<div id="refbox" hidden style="display:grid;gap:10px;width:100%;text-align:left">
-<label><span>UPI reference number (12 digits)</span><input id="ref" autocomplete="off" inputmode="numeric" maxlength="12" placeholder="Shown in your app after paying"></label>
-<p class="err" id="rerr" role="alert" style="margin:0"></p>
-<button class="btn" id="sub">Submit</button>
-</div>
 <button class="btn alt" id="close">Close</button>
 </div>
 </dialog>
 
+<!-- Razorpay Checkout -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-const ORDERS_URL="https://script.google.com/macros/s/AKfycbwk2bVf0gbY8DYc608KOtd5Sc6DxyN5yY_kHkAd2E_xVkFiTP-XUmj36-Ef4QHVXFg/exec";
-const MERCHANT={upi:"allcalcebook@upi",name:"All Calc Ebook",hours:"24 hours"};
-const WAIT_SECONDS=15; /* seconds before the "I've paid" button is enabled */
-/* img: put your cover images next to this file with these names */
+/* Your Apps Script web-app URL (deploy the new Code.gs and paste its /exec URL here) */
+const API_URL="https://script.google.com/macros/s/AKfycbxscFvDG8en5i_ralNW-G493kq0gaHx8iwkgkGbQRXRho446aUVr0qD2W0XUCg2j1Wg/exec";
+const MERCHANT={name:"All Calc Ebook",color:"#10408a"};
+/* Prices here are for DISPLAY only. The real charged amount is set in Code.gs. Keep both in sync. */
 const BOOKS=[
-{id:"claude",g:["claude_1.png","claude_2.png","claude_3.png","claude_4.png"],h:["A simple framework behind every prompt.", "700+ copy-and-paste prompts.", "Ready-made systems for real projects.", "Built-in practice and client-ready proof."],img:"claude project.png",t:"Prompt Like a Pro: 700+ Ready-to-Use Claude Prompts for Work, Learning and Building",p:99,o:299,c:"#c96a2b"},
+{id:"claude",g:["claude_1.png","claude_2.png","claude_3.png","claude_4.png"],h:["A simple framework behind every prompt.", "700+ copy-and-paste prompts.", "Ready-made systems for real projects.", "Built-in practice and client-ready proof."],img:"claude project.png",t:"Prompt Like a Pro: 700+ Ready-to-Use Claude Prompts for Work, Learning and Building",p:1,o:10,c:"#c96a2b"},
 {id:"breakfast",g:["Arduino_1.png","Arduino_2.png","Arduino_3.png","Arduino_4.png"],h:["100+ Arduino Project Ideas – Explore a wide range of hands-on electronics and automation projects.", "Complete Code & Circuit Diagrams – Understand how each project works with Arduino code and circuit references.", "Beginner-Friendly Guidance – Learn step by step, even if you are new to Arduino and electronics.", "Practical Wiring & Troubleshooting – Understand component connections and learn how to identify common project issues."],img:"Arduino Projects.png",t:"ARDUINO 100+ PROJECTS ",p:49,o:199,c:"#c96a2b"},
 {id:"ai",g:["cake_1.png","cake_2.png","cake_3.png","cake_4.png"],h:["13 Delicious Recipes - Explore 13 mouth-watering cake and tart recipes in one beautiful eBook.", "Easy Step-by-Step Instructions - Follow simple ingredients and clear preparation methods for every recipe.", "Amazing Variety of Desserts - From chocolate brownies and cheesecakes to fruit pies and creamy tarts.", "Perfect for Every Occasion - Make delicious homemade treats for family, friends, celebrations and special moments."],img:"cook recipes.png",t:"Sweet Kitchen Cakes and Tarts",p:59,o:249,c:"#1f9e8f"}];
 const $=id=>document.getElementById(id);
 const inr=n=>"₹"+n.toLocaleString("en-IN");
 const off=b=>Math.round((1-b.p/b.o)*100)+"% off";
-let cur=null,paid=null,tmr=null;
+let cur=null;
 $("grid").innerHTML=BOOKS.map(b=>`<article class="card" data-id="${b.id}"><button class="tap" data-buy aria-label="Buy ${b.t}"><div class="thumb" style="background:${b.c}"><img src="${b.img}" alt="Cover of ${b.t}" onerror="this.remove()"><b>${b.t}</b><span>All Calc Ebook</span></div></button><div class="info"><h3>${b.t}</h3><button class="more" aria-expanded="false" aria-controls="hl-${b.id}">Read more</button><div class="panel" id="hl-${b.id}" hidden><div class="gal">${b.g.map((f,i)=>`<div class="ph" style="background:${b.c}"><img src="${f}" alt="${b.t} preview ${i+1}" loading="lazy" onerror="this.remove()"><span>Preview ${i+1}</span></div>`).join("")}</div><ul class="hl">${b.h.map(x=>`<li>${x}</li>`).join("")}</ul></div><button class="tap" data-buy aria-label="Buy ${b.t} for ${inr(b.p)}"><div class="meta"><span class="price">${inr(b.p)}</span><span class="was">${inr(b.o)}</span><span class="off">${off(b)}</span></div></button></div></article>`).join("");
 $("grid").addEventListener("click",e=>{
  const c=e.target.closest(".card");if(!c)return;
  const m=e.target.closest(".more");
  if(m){const l=$("hl-"+c.dataset.id),open=l.hidden;l.hidden=!open;m.setAttribute("aria-expanded",open);m.textContent=open?"Show less":"Read more";return}
- if(e.target.closest("[data-buy]")){cur=BOOKS.find(b=>b.id===c.dataset.id);paid=null;openCheckout()}
+ if(e.target.closest("[data-buy]")){cur=BOOKS.find(b=>b.id===c.dataset.id);openCheckout()}
 });
 
-/* ---- 30 second timer for the "I've paid" button ---- */
-function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}}
-function startTimer(){
- stopTimer();
- const g=$("go"),label="I’ve paid "+inr(cur.p),end=Date.now()+WAIT_SECONDS*1000;
- g.disabled=true;
- const tick=()=>{
-  const left=Math.ceil((end-Date.now())/1000);
-  if(left<=0){stopTimer();g.disabled=false;g.textContent=label;return}
-  g.textContent=label+" (available in "+left+"s)";
- };
- tick();
- tmr=setInterval(tick,250);
+/* ---- helpers ---- */
+async function api(payload){
+ const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+ return r.json();
 }
-
+function setBusy(on,label){
+ const g=$("go");g.disabled=on;g.classList.toggle("busy",on);
+ g.textContent=on?label:"Pay "+inr(cur.p);
+}
 function openCheckout(){
  $("sname").textContent=cur.t;$("sprice").textContent=inr(cur.p);
  $("pay").hidden=false;$("done").hidden=true;$("err").textContent="";
  ["name","email"].forEach(i=>{$(i).value="";$(i).removeAttribute("aria-invalid")});
- $("qamt").textContent=inr(cur.p);$("upiid").textContent=MERCHANT.upi;
- $("qr").innerHTML='<img src="my_qr.png" alt="UPI QR code" style="width:180px;height:180px">';
+ setBusy(false);
  $("dlg").showModal();
- startTimer();
 }
 function bad(id,m){$(id).setAttribute("aria-invalid","true");$("err").textContent=m;$(id).focus();return false}
 function validate(){
  ["name","email"].forEach(i=>$(i).removeAttribute("aria-invalid"));
  if(!$("name").value.trim())return bad("name","Enter your full name.");
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("email").value))return bad("email","Enter a valid email address so we can address your receipt.");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("email").value))return bad("email","Enter a valid email address so we can send your ebook.");
  return true;
 }
-function showDetails(title,ref){
- const L=["Order: "+paid.order,"Book: "+paid.book.t,"Amount: "+inr(paid.book.p),"Name: "+paid.name,"Email: "+paid.email];
- if(ref)L.push("UPI reference: "+ref);
- $("dlnote").style.whiteSpace="pre-line";$("dlnote").textContent=title+"\n"+L.join("\n");
-}
-$("go").onclick=()=>{
- if($("go").disabled)return; /* timer still running */
- if(!validate())return;
- stopTimer();
- paid={order:"INK-"+Date.now().toString(36).toUpperCase(),book:cur,email:$("email").value.trim(),name:$("name").value.trim()};
- $("dh").textContent="Confirm your payment";
- $("msg").textContent="Enter the UPI reference number from your payment app, then tap Submit.";
- $("ref").value="";$("ref").removeAttribute("aria-invalid");$("rerr").textContent="";
- $("sub").disabled=false;$("sub").classList.remove("busy");$("sub").textContent="Submit";$("refbox").hidden=false;
- showDetails("Your order:");
+function showDone(head,msg,note){
+ $("dh").textContent=head;$("msg").textContent=msg;
+ $("dlnote").style.whiteSpace="pre-line";$("dlnote").textContent=note||"";
  $("pay").hidden=true;$("done").hidden=false;
+ if(!$("dlg").open)$("dlg").showModal();
+}
+
+/* ---- Razorpay flow ---- */
+$("go").onclick=async()=>{
+ if($("go").disabled||!validate())return;
+ $("err").textContent="";
+ const name=$("name").value.trim(),email=$("email").value.trim();
+ setBusy(true,"Creating secure order…");
+
+ let o;
+ try{
+  o=await api({action:"create_order",bookId:cur.id,name,email});
+  if(!o.ok)throw new Error(o.error||"Order failed");
+ }catch(e){
+  $("err").textContent="Could not start payment ("+((e&&e.message)||"network error")+"). Please try again.";
+  setBusy(false);return;
+ }
+
+ const book=cur;
+ const rzp=new Razorpay({
+  key:o.key_id,
+  amount:o.amount,
+  currency:"INR",
+  name:MERCHANT.name,
+  description:book.t,
+  order_id:o.order_id,
+  prefill:{name,email},
+  notes:{book:book.id},
+  theme:{color:MERCHANT.color},
+  handler:resp=>verify(resp,book,name,email),
+  modal:{ondismiss:()=>{ /* user closed Razorpay without paying */
+   if(!$("dlg").open)$("dlg").showModal();
+   setBusy(false);
+  }}
+ });
+ rzp.on("payment.failed",r=>{
+  if(!$("dlg").open)$("dlg").showModal();
+  $("err").textContent="Payment failed: "+((r.error&&r.error.description)||"please try again")+".";
+  setBusy(false);
+ });
+ /* a <dialog> opened with showModal() sits above everything, so close it while Razorpay is on screen */
+ $("dlg").close();
+ rzp.open();
 };
-$("sub").onclick=async()=>{
- const v=$("ref").value.trim();
- if(!/^\d{12}$/.test(v)){$("ref").setAttribute("aria-invalid","true");$("rerr").textContent="Enter the 12-digit UPI reference number from your payment app.";$("ref").focus();return}
- $("ref").removeAttribute("aria-invalid");$("rerr").textContent="";
- $("sub").disabled=true;$("sub").classList.add("busy");$("sub").textContent="Saving your order…";
- try{await fetch(ORDERS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({order:paid.order,book:paid.book.t,amount:paid.book.p,name:paid.name,email:paid.email,utr:"UPI "+v,time:new Date().toISOString()})})}
- catch(e){$("rerr").textContent="Could not save your order ("+((e&&e.message)||"network error")+"). Check your internet connection and try again.";$("sub").disabled=false;$("sub").classList.remove("busy");$("sub").textContent="Submit";return}
- $("dh").textContent="Payment submitted";
- $("msg").textContent="Thanks, "+paid.name+". We’ll confirm your payment and email the ebook to "+paid.email+", usually within "+MERCHANT.hours+".";
- showDetails("Keep these details:",v);
- $("refbox").hidden=true;
-};
+
+async function verify(resp,book,name,email){
+ showDone("Verifying payment…","Please wait, don’t close this page.");
+ $("close").disabled=true;
+ try{
+  const v=await api({action:"verify",razorpay_order_id:resp.razorpay_order_id,razorpay_payment_id:resp.razorpay_payment_id,razorpay_signature:resp.razorpay_signature});
+  if(!v.ok)throw new Error(v.error||"Verification failed");
+  showDone("Payment successful","Thanks, "+name+"! Your ebook has been emailed to "+email+". Check your Spam folder if you don’t see it within a few minutes.",
+   "Book: "+book.t+"\nAmount: "+inr(book.p)+"\nPayment ID: "+resp.razorpay_payment_id);
+ }catch(e){
+  showDone("Payment received","We got your payment but couldn’t finish automatic delivery. Please contact us with your Payment ID and we’ll send your ebook manually.",
+   "Payment ID: "+resp.razorpay_payment_id+"\nOrder ID: "+resp.razorpay_order_id);
+ }
+ $("close").disabled=false;
+}
 $("cancel").onclick=$("close").onclick=()=>$("dlg").close();
-/* stop the timer whenever the dialog closes (Cancel, Close or Esc) */
-$("dlg").addEventListener("close",stopTimer);
 </script>
 </body>
 </html>
