@@ -52,6 +52,41 @@ body{margin:0;min-height:100vh;color:#fff;font:400 16px/1.5 Lexend,system-ui,san
 .price{font-size:22px;font-weight:700}
 .was{color:var(--muted);text-decoration:line-through;font-size:14px}
 .off{margin-left:auto;color:#666;font-weight:600;font-size:14px}
+
+/* ---- product detail view ---- */
+.pd{background:transparent;color:#fff;min-height:100vh}
+.pd-in{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+.back{border:0;background:none;font:500 15px Lexend,sans-serif;color:#fff;cursor:pointer;padding:6px 0;margin-bottom:16px}
+.back:hover{text-decoration:underline}
+.pd-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:start}
+.media{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.thumbs{display:grid;gap:10px;align-content:start;max-height:560px;overflow-y:auto}
+.thumbs button{border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;aspect-ratio:1;background:#eee;color:#fff;font:600 11px Lexend,sans-serif}
+.thumbs button[aria-current="true"]{border-color:#fff}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.stage{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#fff;text-align:center;padding:24px}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f3f3f3}
+.stage b{font-size:28px;line-height:1.15}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:22px;cursor:pointer;z-index:1;color:#222}
+.arrow.prev{left:12px}.arrow.next{right:12px}
+.pd-info h2{font-size:28px;line-height:1.2;font-weight:500;margin:0 0 14px}
+.pd-price{display:flex;align-items:baseline;gap:10px}
+.pd-price strong{font-size:30px}
+.pd-price s{color:#b9c4dd;font-size:17px}
+.sale{color:#7be3a0;font-weight:600;margin:4px 0 10px}
+.seller{font-weight:600;margin:0 0 24px}
+.buy{display:block;width:100%;border:0;border-radius:999px;background:#fff;color:#10408a;font:600 18px Lexend,sans-serif;padding:16px;cursor:pointer}
+.buy:hover{background:#e6eeff}
+.facts{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px}
+.facts li{display:flex;gap:10px;align-items:center}
+.pd details{border-top:1px solid rgba(255,255,255,.2);margin-top:24px;padding-top:16px}
+.pd summary{font-weight:600;font-size:17px;cursor:pointer}
+.pd details .hl{margin-top:12px}
+
+/* footer */
+.site-footer{text-align:center;padding:28px 20px 36px;color:#c9d3ea;font-size:14px;line-height:1.5;border-top:1px solid rgba(255,255,255,.12);background:rgba(5,11,26,.55)}
+.site-footer strong{color:#fff;font-weight:600}
+
 /* checkout */
 dialog{border:0;border-radius:14px;padding:0;width:min(460px,94vw);background:#fff;color:var(--ink);max-height:92vh}
 dialog::backdrop{background:rgba(5,5,5,.65)}
@@ -71,6 +106,12 @@ input[aria-invalid="true"]{border-color:var(--err)}
 .ok{text-align:center;display:grid;gap:12px;justify-items:center}
 .tick{width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:28px}
 [hidden]{display:none!important}
+@media (max-width:860px){
+ .pd-grid{grid-template-columns:1fr;gap:24px}
+ .media{grid-template-columns:1fr}
+ .thumbs{order:2;grid-auto-flow:column;grid-auto-columns:64px;overflow-x:auto;max-height:none}
+ .pd-info h2{font-size:23px}
+}
 @media (max-width:760px){
  .page{grid-template-columns:1fr;gap:0}
  .profile{position:static;height:auto;padding:28px 0 18px}
@@ -80,7 +121,7 @@ input[aria-invalid="true"]{border-color:var(--err)}
 </style>
 </head>
 <body>
-<main class="page">
+<main class="page" id="home">
  <aside class="profile">
   <div class="avatar"><img src="Logo_image.png" alt="All Calc Ebook logo" onerror="this.parentNode.textContent='All Calc Ebook'"></div>
   <h1>ALL Calc Ebook</h1>
@@ -92,6 +133,13 @@ input[aria-invalid="true"]{border-color:var(--err)}
  </aside>
  <section class="list" id="grid" aria-label="Products"></section>
 </main>
+
+<!-- Product detail page (opens when a book is clicked) -->
+<section class="pd" id="detail" hidden aria-live="polite"></section>
+
+<footer class="site-footer">
+ <strong>All Calc Ebook</strong> · Digital eBooks, simple books for learning and fun!
+</footer>
 
 <dialog id="dlg" aria-labelledby="dt">
 <div class="dlg" id="pay">
@@ -129,13 +177,61 @@ const $=id=>document.getElementById(id);
 const inr=n=>"₹"+n.toLocaleString("en-IN");
 const off=b=>Math.round((1-b.p/b.o)*100)+"% off";
 let cur=null;
-$("grid").innerHTML=BOOKS.map(b=>`<article class="card" data-id="${b.id}"><button class="tap" data-buy aria-label="Buy ${b.t}"><div class="thumb" style="background:${b.c}"><img src="${b.img}" alt="Cover of ${b.t}" onerror="this.remove()"><b>${b.t}</b><span>All Calc Ebook</span></div></button><div class="info"><h3>${b.t}</h3><button class="more" aria-expanded="false" aria-controls="hl-${b.id}">Read more</button><div class="panel" id="hl-${b.id}" hidden><div class="gal">${b.g.map((f,i)=>`<div class="ph" style="background:${b.c}"><img src="${f}" alt="${b.t} preview ${i+1}" loading="lazy" onerror="this.remove()"><span>Preview ${i+1}</span></div>`).join("")}</div><ul class="hl">${b.h.map(x=>`<li>${x}</li>`).join("")}</ul></div><button class="tap" data-buy aria-label="Buy ${b.t} for ${inr(b.p)}"><div class="meta"><span class="price">${inr(b.p)}</span><span class="was">${inr(b.o)}</span><span class="off">${off(b)}</span></div></button></div></article>`).join("");
+$("grid").innerHTML=BOOKS.map(b=>`<article class="card" data-id="${b.id}"><button class="tap" data-buy aria-label="View ${b.t}"><div class="thumb" style="background:${b.c}"><img src="${b.img}" alt="Cover of ${b.t}" onerror="this.remove()"><b>${b.t}</b><span>All Calc Ebook</span></div></button><div class="info"><h3>${b.t}</h3><button class="more" aria-expanded="false" aria-controls="hl-${b.id}">Read more</button><div class="panel" id="hl-${b.id}" hidden><div class="gal">${b.g.map((f,i)=>`<div class="ph" style="background:${b.c}"><img src="${f}" alt="${b.t} preview ${i+1}" loading="lazy" onerror="this.remove()"><span>Preview ${i+1}</span></div>`).join("")}</div><ul class="hl">${b.h.map(x=>`<li>${x}</li>`).join("")}</ul></div><button class="tap" data-buy aria-label="View ${b.t} for ${inr(b.p)}"><div class="meta"><span class="price">${inr(b.p)}</span><span class="was">${inr(b.o)}</span><span class="off">${off(b)}</span></div></button></div></article>`).join("");
 $("grid").addEventListener("click",e=>{
  const c=e.target.closest(".card");if(!c)return;
  const m=e.target.closest(".more");
  if(m){const l=$("hl-"+c.dataset.id),open=l.hidden;l.hidden=!open;m.setAttribute("aria-expanded",open);m.textContent=open?"Show less":"Read more";return}
- if(e.target.closest("[data-buy]")){cur=BOOKS.find(b=>b.id===c.dataset.id);openCheckout()}
+ /* clicking a book opens its product page */
+ if(e.target.closest("[data-buy]"))location.hash=c.dataset.id;
 });
+
+/* ---- product detail page ---- */
+let pics=[],idx=0;
+function showPic(i){
+ idx=(i+pics.length)%pics.length;
+ const s=$("stage"),b=cur;
+ s.innerHTML=`<button class="arrow prev" aria-label="Previous image">‹</button><img src="${pics[idx]}" alt="${b.t} image ${idx+1}" onerror="this.remove()"><b>${b.t}</b><button class="arrow next" aria-label="Next image">›</button>`;
+ s.querySelector(".prev").onclick=()=>showPic(idx-1);
+ s.querySelector(".next").onclick=()=>showPic(idx+1);
+ document.querySelectorAll("#thumbs button").forEach((t,j)=>t.setAttribute("aria-current",j===idx));
+}
+function openDetail(b){
+ cur=b;pics=[b.img,...b.g];
+ $("detail").innerHTML=`<div class="pd-in">
+  <button class="back" id="back">← Back to all ebooks</button>
+  <div class="pd-grid">
+   <div class="media">
+    <div class="thumbs" id="thumbs">${pics.map((p,i)=>`<button aria-label="Show image ${i+1}" style="background:${b.c}"><img src="${p}" alt="" loading="lazy" onerror="this.remove()"></button>`).join("")}</div>
+    <div class="stage" id="stage" style="background:${b.c}"></div>
+   </div>
+   <div class="pd-info">
+    <h2>${b.t}</h2>
+    <div class="pd-price"><strong>${inr(b.p)}</strong><s>${inr(b.o)}</s></div>
+    <p class="sale">${off(b)} • Limited time sale</p>
+    <p class="seller">All Calc Ebook</p>
+    <button class="buy" id="buyNow">Buy now</button>
+    <ul class="facts">
+     <li>⬇️ Digital download (PDF)</li>
+     <li>✉️ Sent to your email right after payment</li>
+     <li>🔒 Secure payment by Razorpay</li>
+    </ul>
+    <details open><summary>Item details</summary><ul class="hl">${b.h.map(x=>`<li>${x}</li>`).join("")}</ul></details>
+   </div>
+  </div></div>`;
+ document.querySelectorAll("#thumbs button").forEach((t,j)=>t.onclick=()=>showPic(j));
+ showPic(0);
+ $("back").onclick=()=>history.length>1?history.back():(location.hash="");
+ $("buyNow").onclick=openCheckout;
+ $("home").hidden=true;$("detail").hidden=false;window.scrollTo(0,0);
+}
+function route(){
+ const b=BOOKS.find(x=>x.id===location.hash.slice(1));
+ if(b)openDetail(b);
+ else{$("detail").hidden=true;$("home").hidden=false;}
+}
+window.addEventListener("hashchange",route);
+route();
 
 /* ---- helpers ---- */
 async function api(payload){
